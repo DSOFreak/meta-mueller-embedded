@@ -1,14 +1,7 @@
-# The unkernel Wasm kernel and an aarch64 image that boots on it
+# A Yocto image on the unkernel Wasm kernel, as one HTML file for the browser
 header:
   version: 14
   includes:
     - kas/qemuarm64.yml
 
-target:
-  - linux-unkernel
-  - mueller-embedded-image
-
-local_conf_header:
-  unkernel: |
-    # unkernel attaches an uncompressed ext4 image as its disk
-    IMAGE_FSTYPES:append = " ext4"
+target: unkernel-html

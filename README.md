@@ -18,10 +18,13 @@ used with BitBake branch `2.18`.
 |--------------------------|----------------------------------------------|
 | `mueller-embedded-image` | Minimal bootable image with `hello-mueller`  |
 | `hello-mueller`          | Example C application, a template for recipes |
+| `unkernel-html`          | A Yocto image that boots in the browser, as one HTML file |
+| `mueller-embedded-wasm-image` | The small image that `unkernel-html` embeds |
 | `linux-unkernel`         | [unkernel](https://github.com/pithings/unkernel): Linux compiled to WebAssembly |
 | `unkernel-llvm-native`   | clang and patched `wasm-ld` for `linux-unkernel` |
 | `binaryen-native`        | `wasm-opt` for `linux-unkernel`               |
 | `zig-bin-native`         | Zig release binary for `linux-unkernel`       |
+| `esbuild-native`         | JavaScript bundler for `unkernel-html`        |
 
 ## Usage
 
@@ -43,20 +46,29 @@ To speed up the build with the public Yocto Project sstate cache, add the overla
 
     kas-container build kas/qemuarm64.yml:kas/sstate-mirror.yml
 
-### The unkernel Wasm kernel
+### Linux in the browser
 
     kas-container build kas/unkernel.yml:kas/sstate-mirror.yml
 
-This builds the kernel and an aarch64 image for it. The first build compiles
-LLVM. In `build/tmp/deploy/images/qemuarm64/`:
+The first build compiles LLVM. The result is one file:
 
-| File                  | Contents                                           |
-|-----------------------|----------------------------------------------------|
-| `unkernel.wasm`       | Kernel for one CPU, 32-bit memory, for all engines |
-| `unkernel-smp.wasm`   | The same for several CPUs                          |
-| `unkernel64*.wasm`    | The kernels before lowering, need memory64         |
+    build/tmp/deploy/images/qemuarm64/mueller-embedded-wasm-image.html
 
-`UNKERNEL_VARIANTS = "up"` leaves out the SMP kernel. The files are plain kernels
+Open it in Chrome or Edge 137, Firefox 153, Safari 27, or newer. It needs no
+server and no network: the Wasm kernel, the root file system and a terminal are
+inside. The aarch64 programs of the image run unchanged on the CPU emulator in
+the kernel. The guest has no network, and its changes are lost on restart.
+
+Set these in `local.conf` to change it:
+
+| Variable               | Default                       | Meaning                         |
+|------------------------|-------------------------------|---------------------------------|
+| `UNKERNEL_HTML_IMAGE`  | `mueller-embedded-wasm-image` | Image to embed, needs `ext4`    |
+| `UNKERNEL_HTML_MEMORY` | `256`                         | Memory of the guest in MiB      |
+| `UNKERNEL_VARIANTS`    | `up smp`                      | Kernels to build; the page uses `up` |
+
+The kernels are deployed beside it: `unkernel.wasm`, `unkernel-smp.wasm` for
+several CPUs, and `unkernel64*.wasm` with 64-bit memory. They are plain kernels
 without the initramfs that upstream bundles into its own `unkernel.wasm`.
 
 ### In an existing build
