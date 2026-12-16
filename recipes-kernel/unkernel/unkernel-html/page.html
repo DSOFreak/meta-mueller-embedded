@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Mueller Embedded Linux</title>
-<meta name="claude:search" content="A Yocto Linux system that boots in the browser on a Linux kernel compiled to WebAssembly. The page is a dark full-screen terminal with a root shell, buttons that type example commands, and a restart button. Also known as a browser Linux VM or Linux in a web page.">
+<meta name="description" content="A Yocto Linux system that boots in the browser, on a Linux kernel compiled to WebAssembly.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>@@XTERM_CSS@@</style>
 <style>
@@ -42,7 +42,7 @@ a{color:inherit}
 <button data-run="uname -a">uname -a</button>
 <button data-run="cat /etc/os-release">os-release</button>
 <button data-run="top">top</button>
-<small>Yocto image on Linux compiled to WebAssembly (<a href="https://github.com/pithings/unkernel">unkernel</a>, kernel GPL-2.0). Changes are lost on restart.</small>
+<small>Yocto image on Linux compiled to WebAssembly (<a href="https://github.com/pithings/unkernel">unkernel</a>, kernel GPL-2.0). <a href="https://github.com/DSOFreak/meta-mueller-embedded">Source</a>. Changes are lost on restart.</small>
 </footer>
 <script type="text/plain" id="kernel">@@KERNEL:gzip@@</script>
 <script type="text/plain" id="disk">@@DISK:gzip@@</script>

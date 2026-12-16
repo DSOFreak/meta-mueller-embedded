@@ -1,0 +1,79 @@
+name: Browser demo
+
+on:
+  push:
+    branches: [wrynose]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo
+  cancel-in-progress: false
+
+env:
+  KAS_CONTAINER_ENGINE: podman
+  KAS_VERSION: "5.4"
+  KAS_SHA256: 9707355d1eba19e334e663ab9fcf6881ac323aed16ff7f4fd7e217f879a3894c
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    # Without a cache the build compiles LLVM, which takes hours on a runner
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Prepare the runner
+        run: |
+          # BitBake needs user namespaces and more disk space than is free
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          curl -fsSL -o "$RUNNER_TEMP/kas-container" \
+            "https://raw.githubusercontent.com/siemens/kas/$KAS_VERSION/kas-container"
+          echo "$KAS_SHA256  $RUNNER_TEMP/kas-container" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/kas-container"
+          df -h /
+
+      - uses: actions/cache/restore@v6
+        id: cache
+        with:
+          path: build/sstate-cache
+          key: sstate-${{ hashFiles('conf/**', 'kas/**', 'recipes-*/**') }}
+          restore-keys: sstate-
+
+      - name: Build
+        run: |
+          "$RUNNER_TEMP/kas-container" build \
+            kas/unkernel.yml:kas/sstate-mirror.yml:kas/rm-work.yml
+
+      # Also after a failure, so that the next run does not start from zero
+      - uses: actions/cache/save@v6
+        if: always() && steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: build/sstate-cache
+          key: ${{ job.status == 'success' && steps.cache.outputs.cache-primary-key || format('sstate-partial-{0}-{1}', github.run_id, github.run_attempt) }}
+
+      - name: Assemble the site
+        run: |
+          mkdir site
+          cp build/tmp/deploy/images/qemuarm64/mueller-embedded-wasm-image.html site/index.html
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

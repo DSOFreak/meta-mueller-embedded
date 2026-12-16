@@ -48,6 +48,8 @@ To speed up the build with the public Yocto Project sstate cache, add the overla
 
 ### Linux in the browser
 
+Try it: <https://dsofreak.github.io/meta-mueller-embedded/>
+
     kas-container build kas/unkernel.yml:kas/sstate-mirror.yml
 
 The first build compiles LLVM. The result is one file:
@@ -58,6 +60,8 @@ Open it in Chrome or Edge 137, Firefox 153, Safari 27, or newer. It needs no
 server and no network: the Wasm kernel, the root file system and a terminal are
 inside. The aarch64 programs of the image run unchanged on the CPU emulator in
 the kernel. The guest has no network, and its changes are lost on restart.
+
+`.github/workflows/demo.yml` builds the page and deploys it to GitHub Pages.
 
 Set these in `local.conf` to change it:
 
