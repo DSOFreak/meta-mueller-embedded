@@ -18,6 +18,10 @@ used with BitBake branch `2.18`.
 |--------------------------|----------------------------------------------|
 | `mueller-embedded-image` | Minimal bootable image with `hello-mueller`  |
 | `hello-mueller`          | Example C application, a template for recipes |
+| `linux-unkernel`         | [unkernel](https://github.com/pithings/unkernel): Linux compiled to WebAssembly |
+| `unkernel-llvm-native`   | clang and patched `wasm-ld` for `linux-unkernel` |
+| `binaryen-native`        | `wasm-opt` for `linux-unkernel`               |
+| `zig-bin-native`         | Zig release binary for `linux-unkernel`       |
 
 ## Usage
 
@@ -38,6 +42,22 @@ only; do not copy `EXTRA_IMAGE_FEATURES` into a production configuration.
 To speed up the build with the public Yocto Project sstate cache, add the overlay:
 
     kas-container build kas/qemuarm64.yml:kas/sstate-mirror.yml
+
+### The unkernel Wasm kernel
+
+    kas-container build kas/unkernel.yml:kas/sstate-mirror.yml
+
+This builds the kernel and an aarch64 image for it. The first build compiles
+LLVM. In `build/tmp/deploy/images/qemuarm64/`:
+
+| File                  | Contents                                           |
+|-----------------------|----------------------------------------------------|
+| `unkernel.wasm`       | Kernel for one CPU, 32-bit memory, for all engines |
+| `unkernel-smp.wasm`   | The same for several CPUs                          |
+| `unkernel64*.wasm`    | The kernels before lowering, need memory64         |
+
+`UNKERNEL_VARIANTS = "up"` leaves out the SMP kernel. The files are plain kernels
+without the initramfs that upstream bundles into its own `unkernel.wasm`.
 
 ### In an existing build
 
