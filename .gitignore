@@ -3,6 +3,7 @@
 /bitbake/
 /openembedded-core/
 /meta-yocto/
+/meta-unkernel/
 /downloads/
 /sstate-cache/
 __pycache__/

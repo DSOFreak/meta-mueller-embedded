@@ -1,125 +1,85 @@
 # meta-mueller-embedded
 
-Yocto Project / OpenEmbedded layer by Mueller Embedded.
+Distro layer of Mueller Embedded for experiments with the Yocto Project. It has
+the distro `mueller-embedded`, the kas build, and the experiments as images. Not
+for products: root logs in without a password.
 
-## Compatibility
+| Experiment    | Result                         |                                 |
+|---------------|--------------------------------|---------------------------------|
+| `helloworld`  | `helloworld-unkernel.html`     | The smallest: a shell and a C program |
+| `snowglobe26` | `snowglobe26-unkernel.html`    | Linux draws into the web page: a snow globe as a device in `/sys/class`, and programs with windows |
 
-| Branch    | Yocto release        | Upstream support |
-|-----------|----------------------|------------------|
-| `wrynose` | 6.0 "Wrynose" (LTS)  | until April 2030 |
+Both are a Linux system in one HTML file. Try them:
+<https://dsofreak.github.io/meta-mueller-embedded/>
 
-The only layer dependency is `meta` from
-[openembedded-core](https://git.openembedded.org/openembedded-core), branch `wrynose`,
-used with BitBake branch `2.18`.
+## Layers
 
-## Contents
+| Layer | Purpose |
+|-------|---------|
+| [meta-unkernel](https://github.com/DSOFreak/meta-unkernel) | BSP: machine `unkernel`, the Linux kernel as WebAssembly, HTML images |
+| `meta` of [openembedded-core](https://git.openembedded.org/openembedded-core), `meta-poky` of [meta-yocto](https://git.yoctoproject.org/meta-yocto) | The distro is based on Poky |
 
-| Recipe                   | Purpose                                      |
-|--------------------------|----------------------------------------------|
-| `mueller-embedded-image` | Minimal bootable image with `hello-mueller`  |
-| `hello-mueller`          | Example C application, a template for recipes |
-| `unkernel-html`          | A Yocto image that boots in the browser, as one HTML file |
-| `mueller-embedded-wasm-image` | The small image that `unkernel-html` embeds |
-| `mueller-embedded-dom-image` | The same with programs that draw into the page, see [IO-DOM](#io-dom-linux-draws-into-the-page) |
-| `linux-unkernel`         | [unkernel](https://github.com/pithings/unkernel): Linux compiled to WebAssembly |
-| `unkernel-llvm-native`   | clang and patched `wasm-ld` for `linux-unkernel` |
-| `binaryen-native`        | `wasm-opt` for `linux-unkernel`               |
-| `zig-bin-native`         | Zig release binary for `linux-unkernel`       |
-| `esbuild-native`         | JavaScript bundler for `unkernel-html`        |
+The branch is `wrynose` for all: Yocto 6.0 (LTS, until April 2030), with BitBake
+branch `2.18`.
 
-## Usage
-
-### With kas and Podman
+## Build
 
 The build runs in the official kas container, so the host only needs Podman and
 the [`kas-container`](https://github.com/siemens/kas/blob/master/kas-container) script:
 
-    git clone git@github.com:DSOFreak/meta-mueller-embedded.git
+    git clone https://github.com/DSOFreak/meta-mueller-embedded.git
     cd meta-mueller-embedded
     export KAS_CONTAINER_ENGINE=podman
-    kas-container build kas/qemuarm64.yml
-    kas-container shell kas/qemuarm64.yml -c "runqemu qemuarm64 nographic slirp snapshot"
-
-Log in as `root` without a password. With `snapshot`, changes are lost on exit. The QEMU configuration enables this for development
-only; do not copy `EXTRA_IMAGE_FEATURES` into a production configuration.
-
-To speed up the build with the public Yocto Project sstate cache, add the overlay:
-
-    kas-container build kas/qemuarm64.yml:kas/sstate-mirror.yml
-
-### Linux in the browser
-
-Try it: <https://dsofreak.github.io/meta-mueller-embedded/>
-
     kas-container build kas/unkernel.yml:kas/sstate-mirror.yml
 
-The first build compiles LLVM. The result is one file:
+The first build compiles LLVM. The HTML files are in
+`build/tmp/deploy/images/unkernel/`. Open them in Chrome or Edge 137, Firefox 153,
+Safari 27, or newer; they need no server and no network.
 
-    build/tmp/deploy/images/qemuarm64/mueller-embedded-wasm-image.html
+| File                     | Purpose                                             |
+|--------------------------|-----------------------------------------------------|
+| `kas/unkernel.yml`       | Both experiments as HTML files                      |
+| `kas/qemuarm64.yml`      | `helloworld` on a conventional kernel               |
+| `kas/layers.yml`         | Layers and their revisions, included by the above   |
+| `kas/sstate-mirror.yml`  | Optional: prebuilt objects from the Yocto Project   |
+| `kas/rm-work.yml`        | Optional: delete work directories, saves disk space |
 
-Open it in Chrome or Edge 137, Firefox 153, Safari 27, or newer. It needs no
-server and no network: the Wasm kernel, the root file system and a terminal are
-inside. The aarch64 programs of the image run unchanged on the CPU emulator in
-the kernel. The guest has no network. Its disk keeps changes over a `reboot` in
-Linux, until the page is closed or reloaded.
+To run `helloworld` in QEMU:
 
-`.github/workflows/demo.yml` builds the page and deploys it to GitHub Pages.
+    kas-container build kas/qemuarm64.yml:kas/sstate-mirror.yml
+    kas-container shell kas/qemuarm64.yml:kas/sstate-mirror.yml \
+        -c "runqemu qemuarm64 nographic slirp snapshot"
 
-Set these in `local.conf` to change it:
+`.github/workflows/demo.yml` builds the HTML files and deploys them to GitHub Pages.
 
-| Variable               | Default                       | Meaning                         |
-|------------------------|-------------------------------|---------------------------------|
-| `UNKERNEL_HTML_IMAGE`  | `mueller-embedded-wasm-image` | Image to embed, needs `ext4`    |
-| `UNKERNEL_HTML_MEMORY` | `256`                         | Memory of the guest in MiB      |
-| `UNKERNEL_HTML_HINT`   | `dom-hello`                   | Command an empty IO-DOM suggests |
-| `UNKERNEL_VARIANTS`    | `up smp`                      | Kernels to build; the page uses `up` |
-
-The kernels are deployed beside it: `unkernel.wasm`, `unkernel-smp.wasm` for
-several CPUs, and `unkernel64*.wasm` with 64-bit memory. They are plain kernels
-without the initramfs that upstream bundles into its own `unkernel.wasm`.
-
-### IO-DOM: Linux draws into the page
+## snowglobe26
 
 The page shows a terminal on the left and the IO-DOM on the right, with a splitter
-between them. The image brings a calculator, a status window, and a snow globe that
-is a device in `/sys/class/snowglobe`; the login message lists the commands.
+between them. The login message lists the commands.
 
-With the overlay `kas/io-dom.yml` the kernel has `/dev/dom`, and the page a second
-half beside the terminal in which programs open windows:
+| Repository | Contents |
+|------------|----------|
+| [linux-domio](https://github.com/DSOFreak/linux-domio) | `/dev/dom`: each `open()` is a window in the page |
+| [dom-snowglobe](https://github.com/DSOFreak/dom-snowglobe) | The snow globe: driver, scene, command `snowglobe` |
+| [dom-calculator](https://github.com/DSOFreak/dom-calculator) | A calculator in Lua |
+| [dom-status](https://github.com/DSOFreak/dom-status) | CPU, memory, disk, processes, in C |
+
+A window needs no program, only a shell:
 
     exec 3<>/dev/dom; echo 'add h h1' >&3; echo 'text h Hello' >&3
 
-The drivers and programs are git repositories in one directory of the build
-machine. They are not published, so all of this is off by default. Mount the
-directory into the container as `/dom`:
+The recipes are in `recipes-dom/`; `dom-sources.inc` has the revisions of all four.
+A bbappend adds the drivers to the kernel of meta-unkernel, and the recipes
+`domio-page-native` and `snowglobe-page-native` add their page side.
 
-    kas-container --runtime-args "-v /path/to/dom:/dom:ro" \
-        build kas/io-dom.yml:kas/sstate-mirror.yml
+## A new experiment
 
-The result is `mueller-embedded-dom-image.html` in the same place as above.
-
-| Variable           | Default | Meaning                                          |
-|--------------------|---------|--------------------------------------------------|
-| `IO_DOM`           | `0`     | `/dev/dom` in the kernel, its windows in the page |
-| `IO_DOM_SNOWGLOBE` | `0`     | The snow globe, driver and scene; needs `IO_DOM` |
-| `DOM_APPS_DIR`     | `/dom`  | Directory of the repositories                    |
-
-The revisions of `linux-domio` and `dom-snowglobe` are in
-`recipes-dom/io-dom.inc`. A program is a recipe of a few lines that includes
-`recipes-dom/dom-app.inc`, like `recipes-dom/dom-hello`; add its name to
-`DOM_PROGRAMS` in `mueller-embedded-dom-image`:
-
-| Recipe           | Purpose                                                        |
-|------------------|----------------------------------------------------------------|
-| `dom-hello`      | The smallest example, a shell script                           |
-| `dom-calculator` | Calculator, calculates in Linux (Lua)                          |
-| `dom-status`     | CPU, memory, disk, processes, reboot and power-off (C)         |
-| `dom-snowglobe`  | Command `snowglobe` and init script; needs `IO_DOM_SNOWGLOBE`  |
-
-### In an existing build
-
-    bitbake-layers add-layer /path/to/meta-mueller-embedded
-    bitbake mueller-embedded-image
+1. A program: a recipe like `recipes-example/hello-mueller`, or for a window one
+   of a few lines like `recipes-dom/dom-hello`.
+2. An image in `recipes-core/images/` that requires `browser-image.inc`, like
+   `helloworld`.
+3. Its name in the `target` list of `kas/unkernel.yml`, in
+   `.github/workflows/demo.yml` and in `site/index.html`.
 
 ## Contributing
 

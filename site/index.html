@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mueller Embedded Linux: experiments</title>
+<meta name="description" content="Yocto Linux systems that boot in the browser, on a Linux kernel compiled to WebAssembly.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #11181c; color: #e9e6dd; font: 16px/1.55 "Inter Tight", Inter, system-ui, "Segoe UI", sans-serif; }
+main { max-width: 620px; margin: 0 auto; padding: 12vh 24px 48px; }
+h1 { margin: 0 0 8px; font-size: 26px; font-weight: 600; }
+p { margin: 0; color: #9dabaf; }
+ul { margin: 36px 0; padding: 0; list-style: none; border-top: 1px solid #34434b; }
+li { border-bottom: 1px solid #34434b; }
+li a { display: block; padding: 18px 0; text-decoration: none; }
+li strong { font: 600 17px "JetBrains Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; color: #dba74a; }
+li a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+li span { display: block; margin-top: 4px; color: #e9e6dd; }
+p a { color: inherit; }
+p + p { margin-top: 12px; }
+a:focus-visible { outline: 2px solid #dba74a; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Mueller Embedded Linux</h1>
+<p>Linux systems built with Yocto that boot in this browser. The kernel is compiled to WebAssembly; each page is one file.</p>
+<ul>
+<li><a href="snowglobe26.html"><strong>snowglobe26</strong><span>A snow globe as a Linux device, and programs that open windows in the page</span></a></li>
+<li><a href="helloworld.html"><strong>helloworld</strong><span>The smallest: a shell and a C program</span></a></li>
+</ul>
+<p>Needs Chrome or Edge 137, Firefox 153, Safari 27, or newer.</p>
+<p>Sources: <a href="https://github.com/DSOFreak/meta-mueller-embedded">meta-mueller-embedded</a>, <a href="https://github.com/DSOFreak/meta-unkernel">meta-unkernel</a></p>
+</main>
+</body>
+</html>

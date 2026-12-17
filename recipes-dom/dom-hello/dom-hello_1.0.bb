@@ -6,4 +6,3 @@ require recipes-dom/dom-app.inc
 
 # An example of the driver's repository
 DOM_APP_REPO = "linux-domio"
-SRCREV = "f2fc6ec37741fcc11c5ce007f7650dcbbc770cd1"

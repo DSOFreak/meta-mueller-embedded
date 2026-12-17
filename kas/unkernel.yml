@@ -1,7 +1,10 @@
-# A Yocto image on the unkernel Wasm kernel, as one HTML file for the browser
+# All experiments for the browser, each as one HTML file
 header:
   version: 14
   includes:
-    - kas/qemuarm64.yml
+    - kas/layers.yml
 
-target: unkernel-html
+machine: unkernel
+target:
+  - helloworld
+  - snowglobe26

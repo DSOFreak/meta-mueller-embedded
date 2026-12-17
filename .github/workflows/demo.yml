@@ -1,4 +1,4 @@
-name: Browser demo
+name: Browser experiments
 
 on:
   push:
@@ -37,6 +37,7 @@ jobs:
           chmod +x "$RUNNER_TEMP/kas-container"
           df -h /
 
+      # kas/layers.yml names the revision of meta-unkernel, so that is in the key too
       - uses: actions/cache/restore@v6
         id: cache
         with:
@@ -58,8 +59,9 @@ jobs:
 
       - name: Assemble the site
         run: |
-          mkdir site
-          cp build/tmp/deploy/images/qemuarm64/mueller-embedded-wasm-image.html site/index.html
+          for name in helloworld snowglobe26; do
+            cp "build/tmp/deploy/images/unkernel/$name-unkernel.html" "site/$name.html"
+          done
 
       - uses: actions/upload-pages-artifact@v5
         with:

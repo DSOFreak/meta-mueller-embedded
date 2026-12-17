@@ -1,10 +1,17 @@
-require mueller-embedded-wasm-image.bb
+SUMMARY = "Linux draws into the web page: a snow globe as a device, and programs with windows"
 
-SUMMARY = "The browser image with programs that draw into the web page"
+require browser-image.inc
 
-# The programs, and what the login message says about them (\n between lines)
-DOM_PROGRAMS = "dom-calculator dom-status dom-hello"
-DOM_PROGRAMS += "${@'dom-snowglobe' if bb.utils.to_boolean(d.getVar('IO_DOM_SNOWGLOBE')) else ''}"
+# The drivers are in the kernel of this machine only
+COMPATIBLE_MACHINE = "^unkernel$"
+
+IMAGE_INSTALL += "dom-calculator dom-status dom-hello dom-snowglobe os-release"
+
+UNKERNEL_HTML_TITLE = "snowglobe26 - Mueller Embedded Linux"
+UNKERNEL_HTML_MODULES = "domio-page snowglobe-page"
+UNKERNEL_HTML_HINT = "dom-status"
+
+# The login message (\n between lines)
 DOM_MESSAGE = "\
 calculator   calculates in Linux, in Lua\n\
   dom-status   CPU, memory, disk, processes; reboots, too\n\
@@ -17,18 +24,14 @@ snowglobe demo             a tour of the snow globe\n\
   snowglobe                  all its values\
 "
 
-IMAGE_INSTALL += "${DOM_PROGRAMS} os-release"
-
-ROOTFS_POSTPROCESS_COMMAND += "write_dom_message"
-write_dom_message() {
+ROOTFS_POSTPROCESS_COMMAND += "write_message"
+write_message() {
     {
         printf '\nPrograms that open a window beside the terminal:\n\n'
         printf '  %b\n' "${DOM_MESSAGE}"
         printf '\nAdd & to keep the shell.\n'
-        if ${@bb.utils.to_boolean(d.getVar('IO_DOM_SNOWGLOBE')) and 'true' or 'false'}; then
-            printf '\nThe snow globe is a device:\n\n'
-            printf '  %b\n' "${DOM_MESSAGE_SNOWGLOBE}"
-        fi
+        printf '\nThe snow globe is a device:\n\n'
+        printf '  %b\n' "${DOM_MESSAGE_SNOWGLOBE}"
         printf '\n'
     } > ${IMAGE_ROOTFS}${sysconfdir}/motd
 }

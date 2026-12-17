@@ -1,32 +1,8 @@
+# helloworld on a conventional kernel, for QEMU
 header:
   version: 14
+  includes:
+    - kas/layers.yml
 
 machine: qemuarm64
-distro: poky
-target: mueller-embedded-image
-
-repos:
-  meta-mueller-embedded:
-
-  bitbake:
-    url: https://git.openembedded.org/bitbake
-    branch: "2.18"
-    layers:
-      .: disabled
-
-  openembedded-core:
-    url: https://git.openembedded.org/openembedded-core
-    branch: wrynose
-    layers:
-      meta:
-
-  meta-yocto:
-    url: https://git.yoctoproject.org/meta-yocto
-    branch: wrynose
-    layers:
-      meta-poky:
-
-local_conf_header:
-  development-login: |
-    # Development only: allows root login without a password
-    EXTRA_IMAGE_FEATURES ?= "allow-empty-password empty-root-password allow-root-login post-install-logging"
+target: helloworld

@@ -1,0 +1,31 @@
+# The distro and its layers, included by the files of the machines
+header:
+  version: 14
+
+distro: mueller-embedded
+
+repos:
+  meta-mueller-embedded:
+
+  meta-unkernel:
+    url: https://github.com/DSOFreak/meta-unkernel.git
+    branch: wrynose
+    commit: 885bc31349583971e026f35fa98fbeb844884836
+
+  bitbake:
+    url: https://git.openembedded.org/bitbake
+    branch: "2.18"
+    layers:
+      .: disabled
+
+  openembedded-core:
+    url: https://git.openembedded.org/openembedded-core
+    branch: wrynose
+    layers:
+      meta:
+
+  meta-yocto:
+    url: https://git.yoctoproject.org/meta-yocto
+    branch: wrynose
+    layers:
+      meta-poky:
