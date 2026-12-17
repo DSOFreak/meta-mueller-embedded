@@ -20,6 +20,7 @@ used with BitBake branch `2.18`.
 | `hello-mueller`          | Example C application, a template for recipes |
 | `unkernel-html`          | A Yocto image that boots in the browser, as one HTML file |
 | `mueller-embedded-wasm-image` | The small image that `unkernel-html` embeds |
+| `mueller-embedded-dom-image` | The same with programs that draw into the page, see [IO-DOM](#io-dom-linux-draws-into-the-page) |
 | `linux-unkernel`         | [unkernel](https://github.com/pithings/unkernel): Linux compiled to WebAssembly |
 | `unkernel-llvm-native`   | clang and patched `wasm-ld` for `linux-unkernel` |
 | `binaryen-native`        | `wasm-opt` for `linux-unkernel`               |
@@ -59,7 +60,8 @@ The first build compiles LLVM. The result is one file:
 Open it in Chrome or Edge 137, Firefox 153, Safari 27, or newer. It needs no
 server and no network: the Wasm kernel, the root file system and a terminal are
 inside. The aarch64 programs of the image run unchanged on the CPU emulator in
-the kernel. The guest has no network, and its changes are lost on restart.
+the kernel. The guest has no network. Its disk keeps changes over a `reboot` in
+Linux, until the page is closed or reloaded.
 
 `.github/workflows/demo.yml` builds the page and deploys it to GitHub Pages.
 
@@ -69,11 +71,39 @@ Set these in `local.conf` to change it:
 |------------------------|-------------------------------|---------------------------------|
 | `UNKERNEL_HTML_IMAGE`  | `mueller-embedded-wasm-image` | Image to embed, needs `ext4`    |
 | `UNKERNEL_HTML_MEMORY` | `256`                         | Memory of the guest in MiB      |
+| `UNKERNEL_HTML_HINT`   | `dom-hello`                   | Command an empty IO-DOM suggests |
 | `UNKERNEL_VARIANTS`    | `up smp`                      | Kernels to build; the page uses `up` |
 
 The kernels are deployed beside it: `unkernel.wasm`, `unkernel-smp.wasm` for
 several CPUs, and `unkernel64*.wasm` with 64-bit memory. They are plain kernels
 without the initramfs that upstream bundles into its own `unkernel.wasm`.
+
+### IO-DOM: Linux draws into the page
+
+With the overlay `kas/io-dom.yml` the kernel has `/dev/dom`, and the page a second
+half beside the terminal in which programs open windows:
+
+    exec 3<>/dev/dom; echo 'add h h1' >&3; echo 'text h Hello' >&3
+
+The drivers and programs are git repositories in one directory of the build
+machine. They are not published, so all of this is off by default. Mount the
+directory into the container as `/dom`:
+
+    kas-container --runtime-args "-v /path/to/dom:/dom:ro" \
+        build kas/io-dom.yml:kas/sstate-mirror.yml
+
+The result is `mueller-embedded-dom-image.html` in the same place as above.
+
+| Variable           | Default | Meaning                                          |
+|--------------------|---------|--------------------------------------------------|
+| `IO_DOM`           | `0`     | `/dev/dom` in the kernel, its windows in the page |
+| `IO_DOM_SNOWGLOBE` | `0`     | The snow globe, driver and scene; needs `IO_DOM` |
+| `DOM_APPS_DIR`     | `/dom`  | Directory of the repositories                    |
+
+The revisions of `linux-domio` and `dom-snowglobe` are in
+`recipes-dom/io-dom.inc`. A program is a recipe of a few lines that includes
+`recipes-dom/dom-app.inc`, like `recipes-dom/dom-hello`; add its name to
+`DOM_PROGRAMS` in `mueller-embedded-dom-image`.
 
 ### In an existing build
 
