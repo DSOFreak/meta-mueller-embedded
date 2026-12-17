@@ -17,6 +17,9 @@ SRC_URI = " \
 "
 SRC_URI[linux.sha256sum] = "92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec"
 
+# The drivers of the IO-DOM, if IO_DOM is set
+require recipes-dom/io-dom.inc
+
 S = "${UNKERNEL_DIR}"
 LINUX_SRC = "${UNPACKDIR}/linux-${PV}"
 
@@ -66,15 +69,57 @@ unkernel_make() {
         "$@"
 }
 
+# There are no modules, so the drivers of IO_DOM_REPOS are built in. Each
+# repository brings in driver/: sources, headers for include/linux, pieces of
+# Kconfig and Makefile, and the options it needs in *.config.
+IO_DOM_CONFIG = "${LINUX_SRC}/arch/wasm/configs/io_dom.config"
+
+add_io_dom_drivers() {
+    cd ${LINUX_SRC}
+    rm -rf drivers/dom
+    mkdir drivers/dom
+    : > ${IO_DOM_CONFIG}
+    for repo in ${IO_DOM_REPOS}; do
+        from=${UNPACKDIR}/$repo/driver
+        bbnote "Adding the drivers of $repo"
+        cp $from/*.c drivers/dom/
+        if ls $from/*.h > /dev/null 2>&1; then
+            cp $from/*.h include/linux/
+        fi
+        cat $from/Kconfig* >> drivers/dom/Kconfig
+        cat $from/Makefile* >> drivers/dom/Makefile
+        cat $from/*.config >> ${IO_DOM_CONFIG}
+    done
+    if ! grep -q drivers/dom/ drivers/Kconfig; then
+        sed -i 's,^endmenu$,source "drivers/dom/Kconfig"\n\nendmenu,' drivers/Kconfig
+        echo 'obj-y += dom/' >> drivers/Makefile
+    fi
+}
+
+# Kconfig drops an option silently if something it depends on is off
+check_io_dom_config() {
+    grep '^CONFIG_' ${IO_DOM_CONFIG} | while read -r option; do
+        grep -qxF "$option" $1 || bbfatal "$option is not set in $1"
+    done
+}
+
 do_configure() {
     unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS
+    fragments=""
+    if [ -n "${IO_DOM_REPOS}" ]; then
+        add_io_dom_drivers
+        fragments="$(basename ${IO_DOM_CONFIG})"
+    fi
     for variant in ${UNKERNEL_VARIANTS}; do
         mkdir -p ${B}/$variant
         case $variant in
-        up) unkernel_make $variant kw_defconfig ;;
-        smp) unkernel_make $variant kw_defconfig kw_smp.config ;;
+        up) unkernel_make $variant kw_defconfig $fragments ;;
+        smp) unkernel_make $variant kw_defconfig kw_smp.config $fragments ;;
         *) bbfatal "Unknown variant '$variant' in UNKERNEL_VARIANTS" ;;
         esac
+        if [ -n "$fragments" ]; then
+            check_io_dom_config ${B}/$variant/.config
+        fi
     done
 }
 
