@@ -15,7 +15,7 @@ DOM_APPS_DIR ?= "/dom"
 
 # The revisions with a driver or a page side. Programs have theirs in their recipe.
 SRCREV_linux-domio = "f2fc6ec37741fcc11c5ce007f7650dcbbc770cd1"
-SRCREV_dom-snowglobe = "36099ccd55d2b784ba2e9e05d9f50e9bc8cf0fb4"
+SRCREV_dom-snowglobe = "fe33a2e058c1b40d711c9acca20eeefa3fdf0e35"
 
 # The repositories that are switched on
 IO_DOM_REPOS = "${@io_dom_repos(d)}"
