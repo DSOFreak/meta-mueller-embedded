@@ -12,6 +12,7 @@ calculator   calculates in Linux, in Lua\n\
 "
 DOM_MESSAGE_SNOWGLOBE = "\
 snowglobe demo             a tour of the snow globe\n\
+  snowglobe mode scene       a village instead of the circuit board\n\
   snowglobe set wind 80      or write to /sys/class/snowglobe/globe0/\n\
   snowglobe                  all its values\
 "
