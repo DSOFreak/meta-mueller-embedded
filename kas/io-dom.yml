@@ -10,6 +10,8 @@ header:
 local_conf_header:
   io-dom: |
     IO_DOM = "1"
+    IO_DOM_SNOWGLOBE = "1"
+    UNKERNEL_HTML_HINT = "dom-status"
     UNKERNEL_HTML_IMAGE = "mueller-embedded-dom-image"
     # The page uses only this one
     UNKERNEL_VARIANTS = "up"

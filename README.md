@@ -80,6 +80,10 @@ without the initramfs that upstream bundles into its own `unkernel.wasm`.
 
 ### IO-DOM: Linux draws into the page
 
+The page shows a terminal on the left and the IO-DOM on the right, with a splitter
+between them. The image brings a calculator, a status window, and a snow globe that
+is a device in `/sys/class/snowglobe`; the login message lists the commands.
+
 With the overlay `kas/io-dom.yml` the kernel has `/dev/dom`, and the page a second
 half beside the terminal in which programs open windows:
 
@@ -103,7 +107,14 @@ The result is `mueller-embedded-dom-image.html` in the same place as above.
 The revisions of `linux-domio` and `dom-snowglobe` are in
 `recipes-dom/io-dom.inc`. A program is a recipe of a few lines that includes
 `recipes-dom/dom-app.inc`, like `recipes-dom/dom-hello`; add its name to
-`DOM_PROGRAMS` in `mueller-embedded-dom-image`.
+`DOM_PROGRAMS` in `mueller-embedded-dom-image`:
+
+| Recipe           | Purpose                                                        |
+|------------------|----------------------------------------------------------------|
+| `dom-hello`      | The smallest example, a shell script                           |
+| `dom-calculator` | Calculator, calculates in Linux (Lua)                          |
+| `dom-status`     | CPU, memory, disk, processes, reboot and power-off (C)         |
+| `dom-snowglobe`  | Command `snowglobe` and init script; needs `IO_DOM_SNOWGLOBE`  |
 
 ### In an existing build
 
