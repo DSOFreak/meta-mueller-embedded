@@ -5,7 +5,7 @@ LIC_FILES_CHKSUM = "file://LICENSE-MIT;md5=18b23d941ed7af7468f50ae555c14a25"
 # The driver and the scene of the same revision, see io-dom.inc
 require recipes-dom/dom-app.inc
 
-SRCREV = "fe33a2e058c1b40d711c9acca20eeefa3fdf0e35"
+SRCREV = "8149d890226fbf61e0694ca327f38182d950b911"
 
 inherit allarch update-rc.d
 
