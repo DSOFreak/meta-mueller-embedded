@@ -57,6 +57,7 @@ main > section { position: relative; min-width: 0; min-height: 0; }
 #hint span { display: inline-block; padding: 4px 12px; border-radius: 6px; background: color-mix(in srgb, var(--io-desk) 80%, transparent); }
 #hint kbd { font: 13px var(--io-mono); color: var(--io-ink); }
 #io-dom:not(:has(> .windows:empty)) #hint { display: none; }
+#io-dom:has(> .background:not(:empty)) #hint { display: none; }
 
 /* A small screen: the terminal above, the IO-DOM below */
 @media (max-width: 699px) {
